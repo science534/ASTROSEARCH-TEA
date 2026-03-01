@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEA Cosmic God Mode</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+
+<style>
+body{
+margin:0;
+font-family:'Orbitron',sans-serif;
+background:black;
+color:white;
+overflow-x:hidden;
+}
+canvas{
+position:fixed;
+top:0;
+left:0;
+z-index:-1;
+}
+header{
+text-align:center;
+padding:20px;
+font-size:26px;
+color:#00ffe1;
+}
+.controls{
+text-align:center;
+margin:15px;
+}
+input,select{
+padding:8px;
+margin:5px;
+background:#111;
+border:1px solid #00ffe1;
+color:white;
+}
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+gap:20px;
+padding:20px;
+}
+.card{
+background:#111;
+border-radius:15px;
+overflow:hidden;
+box-shadow:0 0 15px #00ffe1;
+transition:0.3s;
+}
+.card:hover{transform:scale(1.05);}
+.card img{
+width:100%;
+height:180px;
+object-fit:cover;
+}
+.card h3{padding:10px;margin:0;color:#00ffe1;}
+.card p{padding:10px;font-size:13px;}
+.loading{text-align:center;font-size:18px;color:#00ffe1;}
+.pagination{text-align:center;margin:20px;}
+button{
+padding:8px 15px;
+background:#00ffe1;
+border:none;
+cursor:pointer;
+font-weight:bold;
+margin:5px;
+}
+.owner-box{
+text-align:center;
+margin-top:10px;
+}
+</style>
+</head>
+<body>
+
+<canvas id="fire"></canvas>
+
+<header>🌌 TEA COSMIC GOD MODE ∞</header>
+
+<div class="controls">
+<input type="text" id="search" placeholder="Cari objek...">
+<select id="filter">
+<option value="all">Semua</option>
+<option value="planet">Planet</option>
+<option value="star">Bintang</option>
+<option value="galaxy">Galaksi</option>
+<option value="nebula">Nebula</option>
+<option value="blackhole">Black Hole</option>
+<option value="mission">Misi</option>
+<option value="event">Peristiwa</option>
+</select>
+<button onclick="applyFilter()">Terapkan</button>
+</div>
+
+<div class="owner-box">
+<input type="text" id="ownerInput" placeholder="Tanya Owner TEA...">
+<button onclick="checkOwner()">Tanya</button>
+</div>
+
+<div id="loading" class="loading">Loading data kosmik...</div>
+<div class="grid" id="grid"></div>
+<div class="pagination">
+<button onclick="prevPage()">Prev</button>
+<span id="pageInfo"></span>
+<button onclick="nextPage()">Next</button>
+</div>
+
+<script>
+// FIRE SMOOTH
+const canvas=document.getElementById("fire");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let particles=[];
+for(let i=0;i<150;i++){
+particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,size:Math.random()*4,speed:Math.random()*2+1});
+}
+function animate(){
+ctx.fillStyle="rgba(0,0,0,0.2)";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+ctx.fillStyle="orange";
+particles.forEach(p=>{
+ctx.beginPath();
+ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+ctx.fill();
+p.y-=p.speed;
+if(p.y<0){p.y=canvas.height;p.x=Math.random()*canvas.width;}
+});
+requestAnimationFrame(animate);
+}
+animate();
+
+// OWNER SYSTEM FIXED
+function checkOwner(){
+let q=document.getElementById("ownerInput").value.toLowerCase();
+if(q.includes("owner tea")) alert("him");
+else if(q.includes("wakil owner tea")) alert("science");
+else if(q.includes("co owner tea")) alert("dyel");
+else if(q.includes("vice owner tea")) alert("razeerh");
+else alert("Pertanyaan tidak dikenali.");
+}
+
+// 100 UNIQUE OBJECTS (AUTO NO DUPLICATE)
+let rawObjects = [
+"Sun","Mercury","Venus","Earth","Mars","Jupiter","Saturn","Uranus","Neptune","Pluto",
+"Betelgeuse","Sirius","Vega","Rigel","Proxima Centauri",
+"Milky Way","Andromeda Galaxy","Whirlpool Galaxy","Sombrero Galaxy","Black Eye Galaxy",
+"Orion Nebula","Eagle Nebula","Crab Nebula","Helix Nebula","Ring Nebula",
+"Sagittarius A*","TON 618","Cygnus X-1","Messier 87*",
+"Apollo 11","Voyager 1","Voyager 2","Hubble Space Telescope","James Webb Space Telescope",
+"Perseverance Rover","Curiosity Rover","Cassini–Huygens","New Horizons","Sputnik 1",
+"Big Bang","Supernova 1987A","Chicxulub impact","Solar eclipse","Lunar eclipse",
+"Halley's Comet","Gamma-ray burst","Aurora Borealis","Transit of Venus",
+"Kepler-22b","TRAPPIST-1","Alpha Centauri","Barnard's Star",
+"Messier 81","Messier 82","Cartwheel Galaxy","Large Magellanic Cloud","Small Magellanic Cloud",
+"Horsehead Nebula","Carina Nebula","Lagoon Nebula","Pillars of Creation",
+"IC 1101","Stephenson 2-18","UY Scuti","Oumuamua","Shoemaker-Levy 9",
+"Artemis I","Artemis II","Artemis III","TESS","Gaia spacecraft",
+"Laniakea Supercluster","Virgo Supercluster","Bootes Void","Great Attractor","Pulsar"
+];
+
+// remove duplicates auto
+let objects=[...new Set(rawObjects)];
+
+let cache={};
+let page=1;
+let perPage=12;
+
+async function fetchWiki(title){
+if(cache[title]) return cache[title];
+try{
+let res=await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${title}`);
+let data=await res.json();
+cache[title]=data;
+return data;
+}catch{ return null;}
+}
+
+async function render(){
+document.getElementById("loading").style.display="block";
+let grid=document.getElementById("grid");
+grid.innerHTML="";
+
+let start=(page-1)*perPage;
+let end=start+perPage;
+let slice=objects.slice(start,end);
+
+for(let title of slice){
+let data=await fetchWiki(title);
+let img=data?.thumbnail?.source || "https://images-assets.nasa.gov/image/PIA12235/PIA12235~thumb.jpg";
+let desc=data?.extract?.substring(0,250)+"..." || "Penjelasan tidak tersedia.";
+let card=document.createElement("div");
+card.className="card";
+card.innerHTML=`<img src="${img}"><h3>${title}</h3><p>${desc}</p>`;
+grid.appendChild(card);
+}
+
+document.getElementById("pageInfo").innerText=`Page ${page} / ${Math.ceil(objects.length/perPage)}`;
+document.getElementById("loading").style.display="none";
+}
+
+function nextPage(){ if(page<Math.ceil(objects.length/perPage)){page++;render();}}
+function prevPage(){ if(page>1){page--;render();}}
+
+function applyFilter(){
+let search=document.getElementById("search").value.toLowerCase();
+objects=[...new Set(rawObjects.filter(o=>o.toLowerCase().includes(search)))];
+page=1;
+render();
+}
+
+// AUTO LOAD AWAL
+render();
+</script>
+
+</body>
+  </html>
